@@ -68,6 +68,18 @@ api:
 
 短暂开启 `log.level: DEBUG`，筛选 `traefik-upnp:` 查看 `would create`、`would renew`、`would delete` 或 `conflict`。核对 NAS 端口、防火墙和访问控制后，再决定是否设置 `dryRun: false`。调试日志可能包含配置详情，检查完恢复原日志级别。
 
+## 批量生成 HTTPS 规则
+
+使用 Docker Bridge 且入口按 `https443`、`https3000` 等方式命名时，可以在 Docker 主机上运行以下命令。工具需要 Python 3、PyYAML 和读取容器端口的权限。
+
+```sh
+python3 tools/https_rules.py /path/to/traefik.yml --container traefik
+```
+
+工具读取静态 YAML 和 Docker 实际发布的 IPv4 端口，输出 `rules` 片段。入口名称以 `https` 开头的 TCP 端口全部参与生成，包括 443 和 3000。公网端口取入口监听端口，内网端口取宿主机发布端口。缺少绑定或存在多个不同的候选端口时会停止并指出对应入口。
+
+请检查输出后合并到 `providers.plugin.upnp.rules`，保留其他手动规则。工具只输出配置，不修改文件或重启服务。入口名只是命名约定，请确认对应路由已启用 TLS。更改静态入口或 Docker 端口绑定时重新生成并重启 Traefik。已有入口的动态路由变更由插件自动同步，无需检查后端容器状态。没有启用路由的入口暂不申请映射。
+
 ## 网络重连
 
 自动模式每轮向操作系统查询访问网关时选用的源地址，检查对应接口的子网。查询不发送 UDP 数据。地址变化时，插件关闭空闲连接并重新读取网关描述。断网期间跳过同步，恢复后自动重试，无需重启 Traefik。网关本身的 IP 仍由 `gateway` 指定。
