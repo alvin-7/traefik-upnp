@@ -1,0 +1,29 @@
+name: Test
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+      - run: test -z "$(gofmt -l *.go)"
+      - run: go vet ./...
+      - run: go test -race ./...
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    strategy:
+      matrix:
+        image: ['traefik:v3.5.4', 'traefik:3.8.2']
+    env:
+      TRAEFIK_IMAGE: ${{ matrix.image }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: PREVIEW=1 sh tests/integration.sh
+      - run: RECONNECT=1 sh tests/integration.sh
+      - run: sh tests/integration.sh

@@ -1,0 +1,37 @@
+log:
+  level: DEBUG
+global:
+  checkNewVersion: false
+  sendAnonymousUsage: false
+entryPoints:
+  traefik:
+    address: 127.0.0.1:8080
+  web:
+    address: 127.0.0.1:9080
+  game:
+    address: 127.0.0.1:9090/udp
+  stream:
+    address: 127.0.0.1:9081
+api:
+  insecure: true
+  dashboard: false
+experimental:
+  localPlugins:
+    upnp:
+      moduleName: github.com/alvin-7/traefik-upnp
+providers:
+  providersThrottleDuration: 100ms
+  file:
+    directory: /lab/routes
+    watch: true
+  plugin:
+    upnp:
+      gateway: http://127.0.0.1:9095/root.xml
+      instance: lab
+      intervalSeconds: 1
+      leaseSeconds: 60
+      dryRun: false
+      rules:
+        - web:tcp:8443:9080
+        - game:udp:8443:9090
+        - stream:tcp:8444:9081

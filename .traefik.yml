@@ -1,0 +1,10 @@
+displayName: Traefik UPnP
+type: provider
+import: github.com/alvin-7/traefik-upnp
+summary: Maintain leased IPv4 gateway mappings for selected active Traefik entry points.
+testData:
+  gateway: http://192.168.1.1:5351/rootDesc.xml
+  clientIP: auto
+  rules:
+    - websecure:tcp:443:443
+  dryRun: true
